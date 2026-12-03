@@ -1,5 +1,11 @@
+import { Page } from '@/components/layouts/Page';
+
 function HomeRoute() {
-  return <h1>Home!</h1>;
+  return (
+    <Page title="Home">
+      <h1>Home!</h1>
+    </Page>
+  );
 }
 
 export { HomeRoute as Component };

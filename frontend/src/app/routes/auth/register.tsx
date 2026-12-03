@@ -1,3 +1,4 @@
+import { Page } from '@/components/layouts/Page';
 import { paths } from '@/config/paths';
 import { RegisterForm } from '@/features/auth';
 import { Anchor, Text, Title } from '@mantine/core';
@@ -6,7 +7,7 @@ import classes from './auth.module.css';
 
 function RegisterRoute() {
   return (
-    <>
+    <Page title="Register">
       <Title className={classes.title}>Register</Title>
       <RegisterForm />
       <Text mt="lg">
@@ -15,7 +16,7 @@ function RegisterRoute() {
           Login
         </Anchor>
       </Text>
-    </>
+    </Page>
   );
 }
 
