@@ -14,6 +14,9 @@ jobs:
   backend-verify:
     name: Maven verify
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Check out repository
@@ -22,30 +25,20 @@ jobs:
       - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: "21"
           distribution: temurin
           cache: maven
 
       - name: Verify
-        working-directory: backend
         run: ./mvnw -B verify
 
-  backend-build:
-    name: Build backend Docker image
-    needs: backend-verify
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Build Docker image
-        working-directory: backend
-        run: docker build -t issuetracker-backend:ci .
-
   frontend-verify:
-    name: Verify frontend code
+    name: Verify frontend and run E2E tests
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: frontend
 
     steps:
       - name: Check out repository
@@ -59,22 +52,20 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        working-directory: frontend
         run: npm ci
 
       - name: Lint code
-        working-directory: frontend
         run: npm run lint
 
-  frontend-build:
-    name: Build frontend Docker image
-    needs: frontend-verify
-    runs-on: ubuntu-latest
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
+      - name: Run Playwright tests
+        run: npm run test:e2e
 
-      - name: Build Docker image
-        working-directory: frontend
-        run: docker build -t issuetracker-frontend:ci .
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 30
